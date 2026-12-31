@@ -2,7 +2,7 @@
 
 **A practical, project-based roadmap for sales engineers, solutions architects, and technical leaders who want to develop forward-deployed engineering skills.**
 
-Bradley Sauln · v1.0 · 2027 learning edition
+Bradley Sauln · v1.1 · 2027 learning edition
 
 ## Why this exists
 
@@ -38,13 +38,17 @@ The plan is intentionally independent of any particular AI vendor, employer, or 
 
 ### Diagnostic (45–60 minutes)
 
-The coach should supply a harmless synthetic JSON fixture with 3–5 service records, including one missing owner and one contradictory owner. Ask the learner to:
+Choose a small, harmless dataset in a domain the learner understands or wants to explore (e.g. a book list, event registrations, mock orders, equipment inventory, or a hobby project). If they have no preference, use a fictional inventory of 3–5 items. Include an ordinary record, a missing required field, a duplicate ID, and two records that disagree about a value. Keep the exercise independent of any employer, product, or industry.
+
+Ask the learner to:
 
 - Read and parse the records with a small script.
-- Return a known owner or an explicit unknown/conflict.
-- Write a simple assertion or unit test for a missing owner.
-- Explain how the same task could use an HTTP API and SQL query.
+- Validate required fields, normalize the input, and produce a simple summary. Flag incomplete, duplicate or conflicting records rather than guessing.
+- Write an assertion or unit test for a valid record and an invalid record.
+- Explain how the same task could read from an HTTP API and query a small SQL database.
 - Commit the exercise into a private or local repository without storing secrets.
+
+If helpful, the coach can choose a comparably small calculation, lookup, or data transformation instead, as long as it tests the same underlying skills.
 
 Start without AI-generated code for 20–30 minutes. Hints are allowed after a genuine attempt. The coach may provide a worked example after discussion, but the learner must independently reproduce, explain, and modify the result.
 
@@ -91,30 +95,30 @@ Choose a real problem relevant to your own interests or role, but begin with syn
 | Personal operations or telemetry dashboard | Model disconnected systems and compare timestamped read-only measurements with source provenance. | Data pipelines, domain modeling, event/time-series data, monitoring. |
 | Personal software delivery assistant | Take one feature through a specification, implementation, tests, and human-reviewed change. | Git, CI, coding agents, tool use, feedback loops, release controls. |
 
-**Default capstone: engineering context assistant.** It is small enough to build locally, but rich enough to exercise the major competencies.
+**Choose the capstone together.** The best use case is one the learner cares about, can safely access, and can measure. The examples above are interchangeable; no single industry or product is required.
 
-### Example capstone: from messy data to a trustworthy answer
+### A domain-neutral capstone pattern: from messy inputs to a trustworthy outcome
 
-Begin with three mock sources: repository metadata, a service catalog, and on-call records. Fictional entities might include a service called `checkout`, a repository called `checkout-api`, and teams called `Payments` and `Commerce`.
+For a concrete starting point, imagine a fictional equipment-lending library. Two sources disagree about whether an item is available: an inventory export and a mock checkout log. The learner can substitute a project tracker, book collection, order workflow, research corpus, or any other appropriate domain.
 
 | Entity | Example properties | Example relationship |
 | --- | --- | --- |
-| Service | Stable ID, name, tier, source, last verified | Owned by Team; implemented by Repository |
-| Team | ID, name, contact alias | Owns Service |
-| Repository | ID, path, default branch | Implements Service |
-| Runbook | Title, reference, last verified | Documents Service |
+| Item | Stable ID, label, category, state, source, timestamp | Belongs to Category; appears in Loan Record |
+| Category | ID, name | Groups Items |
+| Loan Record | ID, item ID, checkout/return dates, source | Refers to Item |
+| Source Record | ID, source name, observed time, reference | Provides evidence about Item or Loan Record |
 
-Build fixtures with clear ownership, missing ownership, contradictory ownership and stale data. Do not assume that an arbitrary source is authoritative: define a policy, document it, and test it. A conflict that cannot be resolved by the policy should stay a conflict.
+Build fixtures with known status, missing fields, duplicate IDs, contradictions, and stale data. Decide which data source is authoritative for each field, and explicitly document the policy for unresolved conflicts. If no authoritative answer is available, report unknown or conflict.
 
-1. **Manual baseline:** investigate the mock question by hand; record elapsed time and requirements.
-2. **Deterministic system:** parse and normalize records; store relationships; return known/unknown/conflict and provenance.
-3. **Context system:** retrieve relevant runbook snippets with source references; test retrieval quality.
-4. **Agent:** expose the restricted lookup and retrieval tools. Return the answer in a predictable schema (e.g. status, owner, evidence, unresolved conflict, next action).
-5. **Extend:** use a fictional pull request diff and service context to recommend review routing or explain risk. Compare a diff-only baseline with a context-enriched workflow. Do not use the output as an automatic merge/deployment decision.
+1. **Manual baseline:** complete the mock investigation by hand; record elapsed time and requirements.
+2. **Deterministic system:** parse, validate and normalize records; store relationships; return a result or an explicit missing/conflicting state with provenance.
+3. **Context system:** retrieve relevant policy or documentation snippets with source references; test retrieval quality.
+4. **Agent:** expose two restricted read-only tools, such as item lookup and policy retrieval. Return a predictable schema (e.g. status, answer, evidence, unresolved issues, suggested next action).
+5. **Extend:** add an outcome relevant to the selected use case, such as a human-reviewed reservation recommendation, research summary, or workflow triage. Compare a simpler baseline and the context-enriched workflow. Keep consequential actions under human control.
 6. **Validate and operate:** demonstrate clear, ambiguous, stale, malformed, timeout, and unsafe-input cases. Limit permissions and retries; recover from an interrupted run.
 7. **Hand off:** package a runbook, tests, architecture diagram, and measured results. Explain what an operator should do when the system is wrong.
 
-A relational database such as SQLite can represent this ontology. You do not need a graph database before you have a reason to use one. Choose more advanced infrastructure when the data model and query patterns justify it.
+A relational database such as SQLite is enough to represent a simple domain model and relationships. Choose more advanced infrastructure only when the data model and query patterns justify it. The purpose is to learn transferable engineering techniques, not any particular business domain.
 
 ## 4. Build only what you need
 
